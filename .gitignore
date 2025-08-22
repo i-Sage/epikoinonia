@@ -1,0 +1,51 @@
+# Compiled object files
+*.o
+*.obj
+
+# Precompiled headers
+*.gch
+*.pch
+
+# Compiled dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Compiled static libraries
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# Debug files
+*.dSYM/
+*.pdb
+*.idb
+
+# Build directories
+build/
+cmake-build*/
+
+# CMake cache
+CMakeCache.txt
+CMakeFiles/
+
+# Visual Studio
+.vscode/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.user
+*.aps
+*.ncb
+*.opendb
+*.suo
+
+# CLion / JetBrains
+.idea/
+
+# Others
+*.log

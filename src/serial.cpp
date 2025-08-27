@@ -1,29 +1,14 @@
-//
 // Created by sage on 22/08/2025.
 //
 
-#ifndef EPIKOINONIA_SERIAL_HPP
-#define EPIKOINONIA_SERIAL_HPP
-
-#include <boost/asio.hpp>
-#include <memory>
-#include <string_view>
-#include <iostream>
+#include <epikoinonia/serial.hpp>
 #include <thread>
 
 namespace serial {
-    using io_ctx   = boost::asio::io_context;
-    using err_code = boost::system::error_code;
 
-    enum struct SerialConnectionStatus {
-        FAILED_TO_CONNECT,
-        DISCONNECTED,
-        CONNECTED,
-    };
-
-    namespace lib_helpers {
-        auto try_connect(auto &serial, std::string_view port, const size_t baud_rate) {
-            static err_code ec;
+    namespace {
+        auto try_connect(const std::unique_ptr<SerialPort> &serial, const std::string_view port, const size_t baud_rate) {
+            err_code ec;
 
             if (serial->open(port.data(), ec); !ec) {
                 serial->set_option(boost::asio::serial_port_base::baud_rate(baud_rate));
@@ -38,17 +23,17 @@ namespace serial {
         }
     }
 
-    inline std::unique_ptr<boost::asio::serial_port>
-    acquire_port(boost::asio::io_context &ctx, const std::string_view port, const size_t baud_rate) {
+    std::unique_ptr<boost::asio::serial_port>
+    acquire_port(io_ctx &ctx, const std::string_view port, const size_t baud_rate) {
         // When trying to open a serial port, it may fail for many reasons, we need to handle this.
         // For our case, we keep trying for a specified number of tries, and we terminate the program
         // after, Maybe we can add a timeout error instead :).
-        switch (auto serial = std::make_unique<boost::asio::serial_port>(ctx); lib_helpers::try_connect(serial, port, baud_rate)) {
+        switch (auto serial = std::make_unique<boost::asio::serial_port>(ctx); try_connect(serial, port, baud_rate)) {
             case SerialConnectionStatus::CONNECTED : { return serial; }
             case SerialConnectionStatus::FAILED_TO_CONNECT : {
                 for (size_t attempt_count {0}; attempt_count < 5; ++attempt_count) {
                     std::this_thread::sleep_for(std::chrono::seconds(2));
-                    if (const auto status = lib_helpers::try_connect(serial, port, baud_rate); status == SerialConnectionStatus::CONNECTED) {
+                    if (const auto status = try_connect(serial, port, baud_rate); status == SerialConnectionStatus::CONNECTED) {
                         return serial;
                     }
                 }
@@ -58,5 +43,3 @@ namespace serial {
         }
     }
 }
-
-#endif //EPIKOINONIA_SERIAL_HPP

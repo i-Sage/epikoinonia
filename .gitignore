@@ -44,8 +44,5 @@ CMakeFiles/
 *.opendb
 *.suo
 
-# CLion / JetBrains
-.idea/
-
 # Others
 *.log
